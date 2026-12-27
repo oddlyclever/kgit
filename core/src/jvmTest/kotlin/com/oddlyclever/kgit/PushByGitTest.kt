@@ -37,6 +37,7 @@ class PushByGitTest {
             environment().keys.removeIf { it.startsWith("GIT_") }
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
+            environment().withoutMaintenance()
         }.start()
         if (input != null) process.outputStream.use { it.write(input) } else process.outputStream.close()
         val output = process.inputStream.bufferedReader().readText()

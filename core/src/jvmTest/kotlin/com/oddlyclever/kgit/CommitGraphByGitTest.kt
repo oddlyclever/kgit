@@ -29,6 +29,7 @@ class CommitGraphByGitTest {
             environment().keys.removeIf { it.startsWith("GIT_") }
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
+            environment().withoutMaintenance()
             environment()["GIT_AUTHOR_NAME"] = "A. Author"
             environment()["GIT_AUTHOR_EMAIL"] = "author@example.com"
             environment()["GIT_COMMITTER_NAME"] = "C. Committer"

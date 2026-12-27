@@ -36,6 +36,7 @@ class ServedByGitTest {
             environment().keys.removeIf { it.startsWith("GIT_") }
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
+            environment().withoutMaintenance()
             if (input != null) redirectInput(input)
         }.start()
         val output = process.inputStream.bufferedReader().readText()
@@ -248,6 +249,7 @@ class ServedByGitTest {
             environment().keys.removeIf { it.startsWith("GIT_") }
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
+            environment().withoutMaintenance()
             environment()["GIT_COMMITTER_NAME"] = "C. Committer"
             environment()["GIT_COMMITTER_EMAIL"] = "committer@example.com"
             environment()["GIT_COMMITTER_DATE"] = "1700000000 -0500"

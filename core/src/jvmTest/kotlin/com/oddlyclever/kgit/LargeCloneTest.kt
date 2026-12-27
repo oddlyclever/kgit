@@ -2,6 +2,8 @@ package com.oddlyclever.kgit
 
 import com.oddlyclever.kgit.server.GitServer
 import com.oddlyclever.kgit.server.Repositories
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -21,12 +23,14 @@ class LargeCloneTest {
         val megabytes = System.getenv("KGIT_LARGE")?.toIntOrNull() ?: return@runTest
         val heap = Runtime.getRuntime().maxMemory()
         assertTrue(megabytes * 1024L * 1024 > heap * 2, "The repository is not larger than the heap of ${heap / 1024 / 1024} MiB")
+        // The whole pack is one request, and CIO stops one at 15 seconds unless it is told not to.
+        val client = HttpClient(CIO) { engine { requestTimeout = 0 } }
         GitServer().use { server ->
             Repositories.fill(File(server.root, "large.git"), megabytes)
             val directory = Files.createTempDirectory("kgit-large").toRealPath().toFile()
             try {
                 var last: TransferProgress? = null
-                val repository = Repository.clone("${server.url}/git/large.git", "${directory.path}/clone", GitNetwork(io.ktor.client.HttpClient()), progress = { last = it })
+                val repository = Repository.clone("${server.url}/git/large.git", "${directory.path}/clone", GitNetwork(client), progress = { last = it })
                 val pack = File(directory, "clone/.git/objects/pack").listFiles()!!.single { it.name.endsWith(".pack") }
                 println("cloned ${pack.length() / 1024 / 1024} MiB with a heap of ${heap / 1024 / 1024} MiB: $last")
                 assertTrue(pack.length() > heap * 2)
@@ -34,6 +38,7 @@ class LargeCloneTest {
                 assertEquals(1024 * 1024, repository.files.read(repository.resolve("HEAD"), "data/0.bin").bytes.size)
                 repository.close()
             } finally {
+                client.close()
                 directory.deleteRecursively()
             }
         }

@@ -37,6 +37,10 @@ class ByGitLfsTest {
             environment().keys.removeIf { it.startsWith("GIT_") }
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
+            // git's tidying in the background would race a check of the repository straight after.
+            environment()["GIT_CONFIG_COUNT"] = "1"
+            environment()["GIT_CONFIG_KEY_0"] = "maintenance.auto"
+            environment()["GIT_CONFIG_VALUE_0"] = "false"
             environment()["GIT_TERMINAL_PROMPT"] = "0"
             for (who in listOf("AUTHOR", "COMMITTER")) {
                 environment()["GIT_${who}_NAME"] = "A"

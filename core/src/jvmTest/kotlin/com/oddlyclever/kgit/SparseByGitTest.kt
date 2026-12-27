@@ -32,6 +32,7 @@ class SparseByGitTest {
             environment()["GIT_CONFIG_COUNT"] = "1"
             environment()["GIT_CONFIG_KEY_0"] = "advice.sparseIndexExpanded"
             environment()["GIT_CONFIG_VALUE_0"] = "false"
+            environment().withoutMaintenance()
             environment()["GIT_AUTHOR_NAME"] = "A. Author"
             environment()["GIT_AUTHOR_EMAIL"] = "author@example.com"
             environment()["GIT_COMMITTER_NAME"] = "C. Committer"

@@ -29,6 +29,7 @@ class ReflogExpiryByGitTest {
             environment().keys.removeIf { it.startsWith("GIT_") }
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
+            environment().withoutMaintenance()
             environment()["GIT_AUTHOR_NAME"] = "A. Person"
             environment()["GIT_AUTHOR_EMAIL"] = "person@example.com"
             environment()["GIT_COMMITTER_NAME"] = "A. Person"

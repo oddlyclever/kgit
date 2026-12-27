@@ -30,6 +30,7 @@ class RevisionsByGitTest {
             environment().keys.removeIf { it.startsWith("GIT_") }
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
+            environment().withoutMaintenance()
             environment()["GIT_EDITOR"] = "true"
             environment()["GIT_AUTHOR_NAME"] = "A. Author"
             environment()["GIT_AUTHOR_EMAIL"] = "author@example.com"

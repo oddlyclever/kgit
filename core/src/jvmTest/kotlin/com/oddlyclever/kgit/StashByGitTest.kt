@@ -31,6 +31,7 @@ class StashByGitTest {
             environment().keys.removeIf { it.startsWith("GIT_") }
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
+            environment().withoutMaintenance()
             environment()["GIT_AUTHOR_NAME"] = "C. Committer"
             environment()["GIT_AUTHOR_EMAIL"] = "committer@example.com"
             environment()["GIT_COMMITTER_NAME"] = "C. Committer"
@@ -123,6 +124,7 @@ class StashByGitTest {
             environment().keys.removeIf { it.startsWith("GIT_") }
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
+            environment().withoutMaintenance()
             environment()["GIT_AUTHOR_DATE"] = "$clock -0500"
             environment()["GIT_COMMITTER_DATE"] = "$clock -0500"
         }.start()

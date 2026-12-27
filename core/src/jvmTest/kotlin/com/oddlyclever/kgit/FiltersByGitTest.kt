@@ -28,6 +28,7 @@ class FiltersByGitTest {
             environment().keys.removeIf { it.startsWith("GIT_") }
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
+            environment().withoutMaintenance()
             for (who in listOf("AUTHOR", "COMMITTER")) {
                 environment()["GIT_${who}_NAME"] = "A"
                 environment()["GIT_${who}_EMAIL"] = "a@example.com"
