@@ -37,13 +37,15 @@ Each is an artifact in the group `com.oddlyclever.kgit`, all released together a
 
 ## Using it
 
-Once it is released, from Maven Central:
+From Maven Central:
 
 ```kotlin
 implementation("com.oddlyclever.kgit:kgit:0.1.0")
 ```
 
-Until then, from source, as an included build. Gradle has to be told which project stands for which artifact, since it knows the projects by their folders:
+On native, JS and Wasm that needs Kotlin 2.5 or later: each module's klibs for those targets are published as one Kotlin Archive, which earlier versions cannot read. The JVM and Android have no such floor.
+
+Or from source, as an included build. Gradle has to be told which project stands for which artifact, since it knows the projects by their folders:
 
 ```kotlin
 // settings.gradle.kts

@@ -4,7 +4,7 @@ What changes for those who use kgit, newest first. All modules are released toge
 
 ## Unreleased
 
-The first version, 0.1.0.
+The first version, 0.1.0, on Maven Central as `com.oddlyclever.kgit`. Native, JS and Wasm need Kotlin 2.5 or later, since each module's klibs for those targets are published as one Kotlin Archive; the JVM and Android do not.
 
 ### Added
 

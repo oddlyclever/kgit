@@ -53,9 +53,13 @@ subprojects {
 
     plugins.withId("com.vanniktech.maven.publish") {
         extensions.configure<MavenPublishBaseExtension> {
-            // No remote repository is configured: publishing goes to mavenLocal only. Signed only where a key is.
-            val hasSigningKey = listOf("signingInMemoryKey", "signingInMemoryKeyId", "signing.gnupg.keyName").any(project::hasProperty)
-            if (hasSigningKey && !project.hasProperty("skip-signing")) {
+            // Central is a target, and artifacts are signed, only when the project's signing key is passed in, as the
+            // publish workflow does (ORG_GRADLE_PROJECT_signingInMemoryKey). A `signing.*` key or a Central token that
+            // a developer keeps in ~/.gradle/gradle.properties for other projects is therefore never used by accident,
+            // and `publishToMavenLocal` stays unsigned.
+            if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+                // Releases the deployment as soon as Central has validated it. A released version can't be withdrawn.
+                publishToMavenCentral(automaticRelease = true)
                 signAllPublications()
             }
             pom {
