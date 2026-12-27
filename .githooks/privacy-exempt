@@ -1,0 +1,7 @@
+# Paths the privacy check looks through for private terms only: work derived from a third party's, whose author and contact lines are already public
+# upstream and have to stay with it. One glob per line, matched against the repo-relative path. First-party code never
+# goes here; a single legitimate line carries `privacy-check: allow`.
+
+# The notices of the works SHA-1's collision detection is derived from, and the file that carries them.
+core/NOTICE
+core/src/commonMain/kotlin/com/oddlyclever/kgit/internal/UbcCheck.kt

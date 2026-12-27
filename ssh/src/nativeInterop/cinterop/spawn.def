@@ -1,0 +1,6 @@
+# posix_spawn and the environment, which Kotlin/Native's Apple platform libraries leave out.
+package = com.oddlyclever.kgit.ssh.spawn
+headers = spawn.h crt_externs.h
+headerFilter = spawn.h sys/spawn.h
+---
+static inline char **kgit_environ(void) { return *_NSGetEnviron(); }

@@ -1,0 +1,21 @@
+kgit
+Copyright 2026 Oddly Clever Inc.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+these files except in compliance with the License. A copy of the License is
+included in the LICENSE file at the root of this repository, and is also
+available at http://www.apache.org/licenses/LICENSE-2.0
+
+--------------------------------------------------------------------------------
+Third-party derived work
+--------------------------------------------------------------------------------
+
+Two modules have parts derived from other works, and each has a NOTICE of its
+own, which its jars carry:
+
+- core/NOTICE: SHA-1 with collision detection, derived from Eclipse JGit and
+  sha1collisiondetection.
+- ewah/NOTICE: all of kgit-ewah but EwahException, a port of JavaEWAH.
+
+No endorsement by the authors of those works is implied. git is a trademark of
+the Software Freedom Conservancy, and kgit is no part of that project.

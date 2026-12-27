@@ -1,0 +1,11 @@
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+local.properties
+.kotlin/
+__pycache__/
+
+# IDE
+.idea/
+*.iml
+.DS_Store

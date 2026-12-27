@@ -1,0 +1,42 @@
+# .github/workflows/release.yml
+#
+# master holds what is released: it moves when a release branch is merged into it. A push to it tags the commit
+# v<versionName> and creates the GitHub release, once CHANGELOG.md has a section for that version. While its changes are
+# still under Unreleased, nothing is released. Nothing in this repository publishes to Maven
+# Central: no workflow does, and no build configures it.
+
+name: Release
+on:
+  push:
+    branches: [ "master" ]
+
+jobs:
+  create-release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Get version
+        id: get_version
+        run: |
+          VERSION=$(grep "versionName =" gradle/libs.versions.toml | cut -d'"' -f2)
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          if grep -qE "^## ${VERSION//./\\.}( |$)" CHANGELOG.md; then
+            echo "READY=true" >> $GITHUB_OUTPUT
+          else
+            echo "CHANGELOG.md has no section for $VERSION yet: nothing to release."
+          fi
+      - name: Create Release
+        if: steps.get_version.outputs.READY == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.get_version.outputs.VERSION }}
+          name: Release ${{ steps.get_version.outputs.VERSION }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,47 @@
+[versions]
+# The version of every module here, released together. Each module's agent skill names it too.
+versionName = "0.1.0"
+
+# Kept low so consuming apps are not forced up.
+android-minSdk = "24"
+android-compileSdk = "37"
+android-compileSdkMinor = "2"
+
+# The Java version every module compiles for and runs its JVM tests on.
+javaVersion = "21"
+
+# In a build that includes this one, its version of the Android plugin has to be the same: two do not recognize each
+# other's Android variants.
+agp = "9.5.3"
+kotlin = "2.5.0"
+vanniktech = "0.37.0"
+
+kotlinx-coroutines = "1.11.0"
+kotlinx-serialization = "1.13.0"
+ktor = "3.6.2"
+androidx-test-runner = "1.7.0"
+
+# Overrides what Kotlin's own tooling ships; the root build file says why.
+webpack = "5.111.1"
+
+[libraries]
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+jetbrains-kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+jetbrains-kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+# :lfs, whose servers speak JSON.
+jetbrains-kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+# :core reaches servers with the application's own client. The engines are for tests only, one for each platform.
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+ktor-client-winhttp = { module = "io.ktor:ktor-client-winhttp", version.ref = "ktor" }
+ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
+# :core's tests on an Android device.
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
+
+[plugins]
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+multiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+vanniktech-mavenPublish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech" }
