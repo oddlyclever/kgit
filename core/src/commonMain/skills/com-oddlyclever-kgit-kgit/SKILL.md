@@ -18,6 +18,7 @@ description: >-
   conflicts as git leaves them, resolved by a pluggable resolver or
   agent; gc.
 license: Apache-2.0
+compatibility: Native, JS and Wasm callers need Kotlin 2.5 or later; JVM and Android callers do not.
 metadata:
   version: "0.1.0"
   repository: https://github.com/oddlyclever/kgit
@@ -26,6 +27,8 @@ metadata:
 # kgit
 
 `com.oddlyclever.kgit:kgit`, package `com.oddlyclever.kgit`.
+
+On native, JS and Wasm it needs Kotlin 2.5 or later: the klibs for those targets are published as one Kotlin Archive, which earlier Kotlin does not read. The JVM and Android artifacts have no such floor.
 
 ## What it solves
 

@@ -10,6 +10,7 @@ description: >-
   host, a changed host key and a refused key apart. Not for Android, iOS or
   the browser, which have no ssh to start: use HTTPS there.
 license: Apache-2.0
+compatibility: Native callers need Kotlin 2.5 or later; JVM callers do not.
 metadata:
   version: "0.1.0"
   repository: https://github.com/oddlyclever/kgit
@@ -25,6 +26,8 @@ val repository = Repository.clone("git@example.com:acme/notes.git", path, networ
 ```
 
 Everything else is kgit's own API; its skill covers it.
+
+Natively it needs Kotlin 2.5 or later: the native klibs are published as one Kotlin Archive, which earlier Kotlin does not read. The JVM artifact has no such floor.
 
 ## When to use it, and when not
 

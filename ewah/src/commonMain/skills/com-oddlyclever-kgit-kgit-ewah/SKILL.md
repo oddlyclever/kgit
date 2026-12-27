@@ -13,6 +13,7 @@ description: >-
   uncompressed, growable bitset for common code. Not a Roaring bitmap, and not
   safe to change from several threads.
 license: Apache-2.0
+compatibility: Native, JS and Wasm callers need Kotlin 2.5 or later; JVM and Android callers do not.
 metadata:
   version: "0.1.0"
   repository: https://github.com/oddlyclever/kgit
@@ -21,6 +22,8 @@ metadata:
 # kgit-ewah
 
 `com.oddlyclever.kgit:kgit-ewah`, package `com.oddlyclever.kgit.ewah`. Pure common Kotlin with no dependencies: JVM, Android, iOS, JS, wasmJs, macOS arm64, Linux x64 and arm64, Windows x64.
+
+On native, JS and Wasm it needs Kotlin 2.5 or later: the klibs for those targets are published as one Kotlin Archive, which earlier Kotlin does not read. The JVM and Android artifacts have no such floor.
 
 ## What it solves
 

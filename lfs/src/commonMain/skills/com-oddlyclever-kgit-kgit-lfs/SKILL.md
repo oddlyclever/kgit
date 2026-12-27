@@ -10,6 +10,7 @@ description: >-
   a file under the filter lfs. Also shows download and upload progress,
   fetches chosen files later, and parses and writes LFS pointers.
 license: Apache-2.0
+compatibility: Native, JS and Wasm callers need Kotlin 2.5 or later; JVM and Android callers do not.
 metadata:
   version: "0.1.0"
   repository: https://github.com/oddlyclever/kgit
@@ -25,6 +26,8 @@ val repository = Repository.open(path, network = network, filters = listOf(lfs))
 ```
 
 Everything else is kgit's own API; its skill covers it. There is nothing to call for staging, stashing, status, differences, checking out or pushing: kgit asks the filter itself, which downloads and uploads as needed.
+
+On native, JS and Wasm it needs Kotlin 2.5 or later: the klibs for those targets are published as one Kotlin Archive, which earlier Kotlin does not read. The JVM and Android artifacts have no such floor.
 
 ## What an agent gets wrong
 
