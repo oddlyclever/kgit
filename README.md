@@ -1,8 +1,13 @@
-# kgit
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/kgit-logo-dark.png">
+    <img src="docs/images/kgit-logo.png" alt="kgit" width="300">
+  </picture>
+</h1>
+
+<p align="center"><strong>Git for Kotlin Multiplatform</strong><br>JVM · Android · iOS · macOS · Linux · Windows · JS · wasmJs</p>
 
 git for applications that carry it with them: repositories cloned, fetched, read, changed and pushed in Kotlin, the same on every target, with no git installed beside the application and no native library inside it. It works with git's own repositories, in the folders git keeps them in, so git and kgit can take turns in one.
-
-**Targets:** JVM · Android · iOS · macOS · Linux · Windows · JS · wasmJs.
 
 ```kotlin
 val network = GitNetwork(httpClient) { host -> if (host == "example.com") GitCredentials("someone", token) else null }

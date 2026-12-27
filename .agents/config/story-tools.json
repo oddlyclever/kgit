@@ -1,0 +1,16 @@
+{
+  "tracker": {
+    "type": "github",
+    "connection": "github-kgit",
+    "mcpServer": "github-kgit",
+    "repo": "oddlyclever/kgit",
+    "prefix": "KGIT",
+    "project": "2"
+  },
+  "snapshot": "synced",
+  "updates": {
+    "check": true,
+    "skillsRepo": "bpappin/skills",
+    "skillsBranch": "master"
+  }
+}
