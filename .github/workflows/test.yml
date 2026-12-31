@@ -40,11 +40,12 @@ jobs:
           - name: Windows
             os: windows-latest
             tasks: mingwX64Test :ssh:jvmTest
-          # The worktree tests on a Mac's JVM, where they did not finish when the publish workflow first ran them. The
-          # threads of the test's JVM are written out as it runs, to show where it is waiting.
-          - name: JVM on macOS, worktrees
+          # What the publish workflow runs before it uploads, on the machine it runs it on. The worktree tests did not
+          # finish there the first time, though they do when run alone, so the threads of each test JVM and the git
+          # programs it started are written out as it runs, to show where it is waiting.
+          - name: JVM and macOS, as the publish runs them
             os: macos-latest
-            tasks: ":core:jvmTest --tests '*Worktree*'"
+            tasks: jvmTest macosArm64Test
             threads: true
     steps:
       - name: Check out code
@@ -59,23 +60,33 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      # Left running beside the tests, and stopped with the job. A test's JVM is Gradle's "Gradle Test Executor".
-      - name: Watch the threads of the tests
+      - name: Run the tests
+        if: ${{ !matrix.threads }}
+        run: ./gradlew --continue ${{ matrix.tasks }}
+
+      # The watcher is started in the same step as the tests, because a program left running by one step is stopped
+      # when that step ends. A test's JVM is Gradle's "Gradle Test Executor".
+      - name: Run the tests, watching their threads
         if: matrix.threads
+        shell: bash
         run: |
-          nohup bash -c '
-            for round in $(seq 1 40); do
-              sleep 20
+          (
+            while sleep 30; do
+              echo "=== $(date -u +%H:%M:%S) git programs"
+              ps -axo pid,ppid,etime,command | grep -E '[ /]git( |$)' | grep -v grep | cut -c1-300 || true
               for pid in $(pgrep -f "Gradle Test Executor"); do
                 echo "=== $(date -u +%H:%M:%S) threads of $pid"
                 "$JAVA_HOME/bin/jstack" "$pid" || true
               done
             done
-          ' > "$RUNNER_TEMP/threads.log" 2>&1 &
+          ) > "$RUNNER_TEMP/threads.log" 2>&1 &
+          watcher=$!
+          status=0
+          ./gradlew --continue ${{ matrix.tasks }} || status=$?
+          kill "$watcher" || true
+          exit "$status"
 
-      - name: Run the tests
-        run: ./gradlew --continue ${{ matrix.tasks }}
-
+      # Only the threads that are in kgit or are a test's own are shown: a run of every test writes far more than that.
       - name: Show the threads and what failed
         if: always() && matrix.threads
         shell: bash
@@ -84,7 +95,7 @@ jobs:
           grep -hA12 -E '<(failure|error) ' */build/test-results/*/*.xml | cut -c1-2000 || echo "No test failed."
           echo "::endgroup::"
           echo "::group::Threads"
-          cat "$RUNNER_TEMP/threads.log" || true
+          awk -v RS= -v ORS='\n\n' '/===|oddlyclever|"Test worker/' "$RUNNER_TEMP/threads.log" || true
           echo "::endgroup::"
 
       - name: Publish Test Report
