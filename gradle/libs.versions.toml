@@ -1,6 +1,6 @@
 [versions]
 # The version of every module here, released together. Each module's agent skill names it too.
-versionName = "0.1.0"
+versionName = "0.1.1"
 
 # Kept low so consuming apps are not forced up.
 android-minSdk = "24"

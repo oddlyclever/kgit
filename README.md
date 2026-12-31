@@ -22,7 +22,7 @@ repository.commits.create("Add today's notes", author = Person("A. Author", "aut
 repository.push()
 ```
 
-**kgit is new.** 0.1.0 is its first release, and its API may still change before 1.0.
+**kgit is new.** 0.1.1 is its first release, and its API may still change before 1.0.
 
 ## Modules
 
@@ -40,10 +40,10 @@ Each is an artifact in the group `com.oddlyclever.kgit`, all released together a
 From Maven Central:
 
 ```kotlin
-implementation("com.oddlyclever.kgit:kgit:0.1.0")
+implementation("com.oddlyclever.kgit:kgit:0.1.1")
 // And those of the others an application wants, at the same version:
-implementation("com.oddlyclever.kgit:kgit-ssh:0.1.0")
-implementation("com.oddlyclever.kgit:kgit-lfs:0.1.0")
+implementation("com.oddlyclever.kgit:kgit-ssh:0.1.1")
+implementation("com.oddlyclever.kgit:kgit-lfs:0.1.1")
 ```
 
 `kgit` brings `kgit-ewah` itself.
