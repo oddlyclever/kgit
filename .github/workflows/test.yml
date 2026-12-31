@@ -40,6 +40,12 @@ jobs:
           - name: Windows
             os: windows-latest
             tasks: mingwX64Test :ssh:jvmTest
+          # The worktree tests on a Mac's JVM, where they did not finish when the publish workflow first ran them. The
+          # threads of the test's JVM are written out as it runs, to show where it is waiting.
+          - name: JVM on macOS, worktrees
+            os: macos-latest
+            tasks: ":core:jvmTest --tests '*Worktree*'"
+            threads: true
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -53,8 +59,33 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
+      # Left running beside the tests, and stopped with the job. A test's JVM is Gradle's "Gradle Test Executor".
+      - name: Watch the threads of the tests
+        if: matrix.threads
+        run: |
+          nohup bash -c '
+            for round in $(seq 1 40); do
+              sleep 20
+              for pid in $(pgrep -f "Gradle Test Executor"); do
+                echo "=== $(date -u +%H:%M:%S) threads of $pid"
+                "$JAVA_HOME/bin/jstack" "$pid" || true
+              done
+            done
+          ' > "$RUNNER_TEMP/threads.log" 2>&1 &
+
       - name: Run the tests
         run: ./gradlew --continue ${{ matrix.tasks }}
+
+      - name: Show the threads and what failed
+        if: always() && matrix.threads
+        shell: bash
+        run: |
+          echo "::group::What the failed tests said"
+          grep -hA12 -E '<(failure|error) ' */build/test-results/*/*.xml | cut -c1-2000 || echo "No test failed."
+          echo "::endgroup::"
+          echo "::group::Threads"
+          cat "$RUNNER_TEMP/threads.log" || true
+          echo "::endgroup::"
 
       - name: Publish Test Report
         uses: mikepenz/action-junit-report@v4
