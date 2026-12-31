@@ -4,6 +4,10 @@ What changes for those who use kgit, newest first. All modules are released toge
 
 ## Unreleased
 
+### Fixed
+
+- **kgit**, **kgit-lfs** — a connection lost part-way through a server's answer is told as `GitFailure.Network`. Lost at the wrong moment, it was taken for the end of the answer, and a short answer was told as `GitFailure.Damaged`.
+
 ## 0.1.0 (2026-12-27)
 
 The first version, on Maven Central as `com.oddlyclever.kgit`. Native, JS and Wasm need Kotlin 2.5 or later, since each module's klibs for those targets are published as one Kotlin Archive; the JVM and Android do not.

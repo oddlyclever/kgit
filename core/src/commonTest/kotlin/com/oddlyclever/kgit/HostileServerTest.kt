@@ -11,6 +11,8 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import io.ktor.utils.io.ByteChannel
+import io.ktor.utils.io.writeFully
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -297,5 +299,27 @@ class HostileServerTest {
         // A redirect from HTTPS to plain HTTP elsewhere is not followed.
         val downgrading = server { respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "http://elsewhere.example.com/notes.git/info/refs?service=git-upload-pack")) }
         assertTrue(refused(downgrading).failure in setOf(GitFailure.Refused, GitFailure.Unsupported))
+    }
+
+    /**
+     * A connection lost part-way, at any point and however the engine tells of it, is the network's failure: never the
+     * end of what the server had to send, which would have a short answer taken for a whole one.
+     */
+    @Test
+    fun an_answer_cut_off_is_the_networks_failure() = runTest {
+        val whole = answer(pack)
+        for (sent in listOf(0, 1, 4, whole.size / 2, whole.size - 1, whole.size)) {
+            val client = server { request ->
+                val fetching = request.url.encodedPath.endsWith("/git-upload-pack") &&
+                    "command=fetch" in (request.body as io.ktor.http.content.OutgoingContent.ByteArrayContent).bytes().decodeToString()
+                if (!fetching) return@server null
+                val channel = ByteChannel()
+                channel.writeFully(whole.copyOf(sent))
+                channel.flush()
+                channel.cancel(IllegalStateException("reset"))
+                respond(channel, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/x-git-upload-pack-result"))
+            }
+            assertEquals(GitFailure.Network, refused(client).failure, "The answer cut off after $sent of its ${whole.size} bytes")
+        }
     }
 }
