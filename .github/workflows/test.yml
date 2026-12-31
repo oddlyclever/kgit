@@ -86,7 +86,8 @@ jobs:
           kill "$watcher" || true
           exit "$status"
 
-      # Only the threads that are in kgit or are a test's own are shown: a run of every test writes far more than that.
+      # A run of every test writes far more threads than can be read, so each dump is shown as a count of what the
+      # coroutine workers are doing, and in full only for the threads in kgit, the test's own and the workers at work.
       - name: Show the threads and what failed
         if: always() && matrix.threads
         shell: bash
@@ -95,7 +96,19 @@ jobs:
           grep -hA12 -E '<(failure|error) ' */build/test-results/*/*.xml | cut -c1-2000 || echo "No test failed."
           echo "::endgroup::"
           echo "::group::Threads"
-          awk -v RS= -v ORS='\n\n' '/===|oddlyclever|"Test worker/' "$RUNNER_TEMP/threads.log" || true
+          awk -v RS= -v ORS='\n\n' '
+            function counts() { if (seen) printf "    threads %d, workers %d: %d idle, %d in a selector, %d at work\n\n", threads, workers, idle, selecting, workers - idle - selecting }
+            /^===/ { counts(); seen = 1; threads = workers = idle = selecting = 0; print; next }
+            /^"/ {
+              threads++
+              worker = /^"DefaultDispatcher-worker/
+              if (worker) workers++
+              if (worker && /CoroutineScheduler\$Worker\.park/) { idle++; next }
+              if (worker && /KQueue\.poll/) { selecting++; next }
+              if (worker || /oddlyclever/ || /^"Test worker/) print
+            }
+            END { counts() }
+          ' "$RUNNER_TEMP/threads.log" || true
           echo "::endgroup::"
 
       - name: Publish Test Report
