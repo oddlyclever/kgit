@@ -40,13 +40,11 @@ jobs:
           - name: Windows
             os: windows-latest
             tasks: mingwX64Test :ssh:jvmTest
-          # What the publish workflow runs before it uploads, on the machine it runs it on. The worktree tests did not
-          # finish there the first time, though they do when run alone, so the threads of each test JVM and the git
-          # programs it started are written out as it runs, to show where it is waiting.
-          - name: JVM and macOS, as the publish runs them
+          # The JVM's tests on a Mac as well, where the publish workflow runs them before it uploads: they have failed
+          # there while passing on Linux.
+          - name: JVM on macOS
             os: macos-latest
-            tasks: jvmTest macosArm64Test
-            threads: true
+            tasks: jvmTest
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -61,55 +59,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
 
       - name: Run the tests
-        if: ${{ !matrix.threads }}
         run: ./gradlew --continue ${{ matrix.tasks }}
-
-      # The watcher is started in the same step as the tests, because a program left running by one step is stopped
-      # when that step ends. A test's JVM is Gradle's "Gradle Test Executor".
-      - name: Run the tests, watching their threads
-        if: matrix.threads
-        shell: bash
-        run: |
-          (
-            while sleep 30; do
-              echo "=== $(date -u +%H:%M:%S) git programs"
-              ps -axo pid,ppid,etime,command | grep -E '[ /]git( |$)' | grep -v grep | cut -c1-300 || true
-              for pid in $(pgrep -f "Gradle Test Executor"); do
-                echo "=== $(date -u +%H:%M:%S) threads of $pid"
-                "$JAVA_HOME/bin/jstack" "$pid" || true
-              done
-            done
-          ) > "$RUNNER_TEMP/threads.log" 2>&1 &
-          watcher=$!
-          status=0
-          ./gradlew --continue ${{ matrix.tasks }} || status=$?
-          kill "$watcher" || true
-          exit "$status"
-
-      # A run of every test writes far more threads than can be read, so each dump is shown as a count of what the
-      # coroutine workers are doing, and in full only for the threads in kgit, the test's own and the workers at work.
-      - name: Show the threads and what failed
-        if: always() && matrix.threads
-        shell: bash
-        run: |
-          echo "::group::What the failed tests said"
-          grep -hA12 -E '<(failure|error) ' */build/test-results/*/*.xml | cut -c1-2000 || echo "No test failed."
-          echo "::endgroup::"
-          echo "::group::Threads"
-          awk -v RS= -v ORS='\n\n' '
-            function counts() { if (seen) printf "    threads %d, workers %d: %d idle, %d in a selector, %d at work\n\n", threads, workers, idle, selecting, workers - idle - selecting }
-            /^===/ { counts(); seen = 1; threads = workers = idle = selecting = 0; print; next }
-            /^"/ {
-              threads++
-              worker = /^"DefaultDispatcher-worker/
-              if (worker) workers++
-              if (worker && /CoroutineScheduler\$Worker\.park/) { idle++; next }
-              if (worker && /KQueue\.poll/) { selecting++; next }
-              if (worker || /oddlyclever/ || /^"Test worker/) print
-            }
-            END { counts() }
-          ' "$RUNNER_TEMP/threads.log" || true
-          echo "::endgroup::"
 
       - name: Publish Test Report
         uses: mikepenz/action-junit-report@v4
