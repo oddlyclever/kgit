@@ -7,7 +7,7 @@ A part of [kgit](../README.md), which reads and writes git's bitmap indexes with
 ## Install
 
 ```kotlin
-implementation("com.oddlyclever.kgit:kgit-ewah:0.1.0")
+implementation("com.oddlyclever.kgit:kgit-ewah:0.1.1")
 ```
 
 On native, JS and Wasm that needs Kotlin 2.5 or later, since the klibs for those targets are published as one Kotlin Archive; the JVM and Android have no such floor. The package is `com.oddlyclever.kgit.ewah`. It depends on the Kotlin standard library only. There is no platform setup: everything is constructed directly, and Koin is not needed.

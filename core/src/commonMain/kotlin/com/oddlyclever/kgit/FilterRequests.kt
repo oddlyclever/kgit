@@ -210,12 +210,19 @@ class FilterResponse internal constructor(
     /** The header called [name], or null. */
     fun header(name: String): String? = response.headers[name]
 
-    /** The next part of the body, waiting for it, and empty at its end. */
+    /**
+     * The next part of the body, waiting for it, and empty at its end. Empty is only ever the end: a connection lost
+     * part-way throws, whether it is lost while this waits or was before it was called.
+     *
+     * @throws GitException [GitFailure.Network] when the connection is lost before the body's end.
+     */
     suspend fun read(): ByteArray = try {
         val from = channel ?: response.bodyAsChannel().also { channel = it }
         val part = ByteArray(PART)
         var count: Int
         do count = from.readAvailable(part, 0, part.size) while (count == 0)
+        // A channel that failed says it is at its end, as one read to its end does: what it failed with tells them apart.
+        if (count < 0) from.closedCause?.let { throw it }
         if (count < 0) ByteArray(0) else if (count == part.size) part else part.copyOf(count)
     } catch (e: Throwable) {
         if (e is CancellationException) currentCoroutineContext().ensureActive()

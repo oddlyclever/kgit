@@ -180,5 +180,13 @@ internal object HttpRules {
         "Basic " + Base64.encode("${credentials.user}:${credentials.password}".encodeToByteArray())
 }
 
-/** A response's body, as it arrives. */
-private fun io.ktor.utils.io.ByteReadChannel.asSource(): Source = Source { into, from, to -> readAvailable(into, from, to - from) }
+/**
+ * A response's body, as it arrives. A channel that failed says it is at its end, just as one read to its end does, unless
+ * it fails while it is being waited on: what it failed with is asked for, so that a connection lost part-way is never
+ * taken for the end of the answer.
+ */
+private fun io.ktor.utils.io.ByteReadChannel.asSource(): Source = Source { into, from, to ->
+    val count = readAvailable(into, from, to - from)
+    if (count < 0) closedCause?.let { throw it }
+    count
+}

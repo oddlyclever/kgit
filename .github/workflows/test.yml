@@ -40,6 +40,11 @@ jobs:
           - name: Windows
             os: windows-latest
             tasks: mingwX64Test :ssh:jvmTest
+          # The JVM's tests on a Mac as well, where the publish workflow runs them before it uploads: they have failed
+          # there while passing on Linux.
+          - name: JVM on macOS
+            os: macos-latest
+            tasks: jvmTest
     steps:
       - name: Check out code
         uses: actions/checkout@v4

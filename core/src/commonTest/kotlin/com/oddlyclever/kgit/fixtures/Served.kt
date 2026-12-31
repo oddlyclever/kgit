@@ -17,7 +17,11 @@ import io.ktor.http.encodeURLParameter
  * engine, and in a browser through the server's proxy, since the browser refuses it otherwise.
  */
 internal open class Served(val address: String) {
-    val client = HttpClient()
+    /**
+     * One client for every test of a run. A client keeps a thread waiting on its connections until it is closed, and a
+     * test class is made anew for each test, so one a test would run the coroutines' dispatcher out of threads by the end.
+     */
+    val client: HttpClient get() = shared
 
     /** Every address asked for, as the proxy saw it, to count the requests a call made. */
     val requests = mutableListOf<String>()
@@ -56,6 +60,10 @@ internal open class Served(val address: String) {
 
     /** What git says is in [repository]: lines of `head`, `ref`, `objects`, `without-blobs` and `file`. */
     suspend fun answers(repository: String): List<String> = text("answers/$repository").lines().filter(String::isNotBlank)
+
+    private companion object {
+        val shared = HttpClient()
+    }
 }
 
 /** Every file below [path] and what it holds, to look for what must never be written. */
