@@ -6,7 +6,7 @@ Report it privately, through GitHub: on this repository's **Security** tab, choo
 
 A useful report says:
 
-- which module and version it affects, such as `com.oddlyclever.kgit:kgit:0.1.0`
+- which module and version it affects, such as `com.oddlyclever.kgit:kgit:0.1.1`
 - what an attacker could do with it, and what they need first, such as control of a repository the application opens, or of the server it clones from
 - how to reproduce it: a failing test, a sample input, or the steps
 
